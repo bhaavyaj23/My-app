@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#187018">
+<title>Intese SanPaolo</title>
+<style>
+:root{
+--g1:#187018; --g2:#1E821E; --white:#FFFFFF; --charcoal:#141A14;
+--text:#141A14; --muted:#6B736B; --line:#EEF1EE; --bg:#F4F6F4;
+--red:#C0392B; --pos:#1E821E;
+--safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:var(--bg)}
+body{
+font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Helvetica Neue",sans-serif;
+color:var(--text);font-variant-numeric:tabular-nums;
+-webkit-font-smoothing:antialiased;overflow:hidden;
+}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+input,select{font:inherit}
+
+.app{
+position:fixed;inset:0;margin:0 auto;max-width:480px;height:100dvh;
+background:var(--white);display:flex;flex-direction:column;overflow:hidden;
+}
+.screen{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;display:none;padding-bottom:calc(110px + var(--safe-b))}
+.screen.active{display:block}
+
+/* ---------- Header ---------- */
+.hero{
+background:linear-gradient(160deg,var(--g1),var(--g2));
+color:#fff;padding:calc(var(--safe-t) + 14px) 20px 26px;border-radius:0 0 28px 28px;
+}
+.topbar{display:flex;justify-content:space-between;align-items:center;height:44px}
+.brand{font-weight:700;letter-spacing:.2px;font-size:17px;opacity:.95}
+.icons{display:flex;gap:8px}
+.icon-btn{
+width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.16);
+display:grid;place-items:center;font-size:17px;
+}
+.greet{font-size:26px;font-weight:700;margin-top:12px}
+.assets-row{display:flex;justify-content:space-between;align-items:flex-end;margin-top:14px}
+.assets-label{font-size:13px;opacity:.8;text-transform:uppercase;letter-spacing:.6px}
+.balance{font-size:34px;font-weight:700;margin-top:4px;white-space:nowrap}
+.balance .cents{font-size:20px;font-weight:600;opacity:.95}
+.hide-btn{
+font-size:13px;font-weight:600;padding:7px 12px;border-radius:999px;
+background:rgba(255,255,255,.18);margin-bottom:4px;
+}
+
+.pills{display:flex;gap:10px;margin-top:20px;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{
+flex:1;min-width:max-content;background:var(--charcoal);color:#fff;
+padding:12px 16px;border-radius:999px;font-size:15px;font-weight:600;
+box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+
+/* ---------- Sections ---------- */
+.section{padding:22px 20px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.sec-title{font-size:20px;font-weight:700}
+.link{color:var(--g2);font-weight:600;font-size:15px}
+
+.row{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.ico{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;flex:none}
+.mid{flex:1;min-width:0}
+.t{font-size:16px;font-weight:600;display:flex;align-items:center;gap:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s{font-size:13px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.amt{font-size:16px;font-weight:600;white-space:nowrap}
+.amt.pos{color:var(--pos)}
+.badge{font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:#FFF4D6;color:#8A6100;letter-spacing:.3px}
+
+/* ---------- Analytics ---------- */
+.total-card{background:var(--bg);border-radius:20px;padding:18px;margin-top:4px}
+.total-card .lbl{font-size:13px;color:var(--muted)}
+.total-card .val{font-size:28px;font-weight:700;margin-top:4px}
+.bar-row{margin:14px 0;cursor:pointer}
+.bar-head{display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px}
+.bar-head b{font-weight:600}
+.bar-track{height:10px;background:var(--line);border-radius:999px;overflow:hidden}
+.bar-fill{height:100%;border-radius:999px;transition:width .4s ease}
+.bar-row.sel .bar-head b{color:var(--g2)}
+.chip{display:inline-block;margin-top:6px;font-size:12px;color:var(--muted)}
+
+/* ---------- Operations ---------- */
+.form{display:flex;flex-direction:column;gap:14px}
+.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:6px}
+.field input{
+width:100%;border:1px solid #DCE3DC;border-radius:14px;padding:13px 14px;font-size:16px;
+outline:none;background:#fff;
+}
+.field input:focus{border-color:var(--g2);box-shadow:0 0 0 3px rgba(30,130,30,.15)}
+.from-box{background:var(--bg);border-radius:16px;padding:14px;display:flex;justify-content:space-between;align-items:center}
+.from-box .small{font-size:13px;color:var(--muted)}
+.from-box .bold{font-weight:700}
+.submit{
+margin-top:6px;background:var(--g2);color:#fff;border-radius:16px;padding:15px;
+font-size:16px;font-weight:700;box-shadow:0 6px 16px rgba(30,130,30,.25)
+}
+.submit:disabled{opacity:.4;box-shadow:none}
+.err{color:var(--red);font-size:13px;min-height:16px}
+
+/* ---------- Cards ---------- */
+.vcard{
+margin-top:6px;height:200px;border-radius:22px;padding:20px;color:#fff;
+background:linear-gradient(135deg,#0E3E0E,var(--g2) 60%,#5DBF5D);
+box-shadow:0 12px 28px rgba(24,112,24,.35);position:relative;overflow:hidden;
+transition:filter .3s;
+}
+.vcard.frozen{filter:grayscale(1) brightness(.8)}
+.vcard .chip-ic{width:36px;height:26px;border-radius:6px;background:linear-gradient(135deg,#E8D9A0,#B8A15A)}
+.vcard .num{position:absolute;bottom:58px;left:20px;font-size:19px;letter-spacing:2px;font-weight:600}
+.vcard .meta{position:absolute;bottom:18px;left:20px;right:20px;display:flex;justify-content:space-between;font-size:13px;opacity:.9}
+.vcard .brand2{position:absolute;top:20px;right:20px;font-weight:700;font-style:italic;opacity:.9}
+.switch-row{display:flex;justify-content:space-between;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+input[type=range]{width:100%;accent-color:var(--g2);margin-top:10px}
+.progress{height:8px;background:var(--line);border-radius:999px;overflow:hidden;margin-top:8px}
+.progress div{height:100%;background:var(--g2);transition:width .4s}
+.toggle{width:50px;height:30px;border-radius:999px;background:#D7DDD7;position:relative;transition:background .2s}
+.toggle::after{content:"";position:absolute;top:3px;left:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.toggle.on{background:var(--g2)}
+.toggle.on::after{transform:translateX(20px)}
+
+/* ---------- More ---------- */
+.menu-item{display:flex;justify-content:space-between;align-items:center;padding:16px 0;border-bottom:1px solid var(--line);font-size:16px}
+.menu-item span:last-child{color:var(--muted)}
+
+/* ---------- Tab bar ---------- */
+.tabbar{
+position:absolute;left:12px;right:12px;bottom:calc(10px + var(--safe-b));
+background:rgba(255,255,255,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+border-radius:999px;box-shadow:0 10px 30px rgba(0,0,0,.14);
+display:flex;justify-content:space-around;padding:8px 6px;
+}
+.tab{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:11px;color:#8A928A;min-width:56px;padding:4px 0}
+.tab .g{font-size:19px;line-height:1}
+.tab.active{color:var(--g2);font-weight:600}
+
+.toast{
+position:fixed;left:50%;top:calc(var(--safe-t) + 12px);transform:translate(-50%,-120%);
+background:var(--charcoal);color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;
+transition:transform .3s ease;z-index:50;max-width:90%;text-align:center;
+}
+.toast.show{transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="app">
+
+<!-- ================= HOME ================= -->
+<section class="screen active" id="s-home">
+<div class="hero">
+<div class="topbar">
+<div class="brand">Intese SanPaolo</div>
+<div class="icons">
+<button class="icon-btn" aria-label="Search" onclick="toast('Search coming soon')">⌕</button>
+<button class="icon-btn" aria-label="Help" onclick="toast('Help center coming soon')">?</button>
+</div>
+</div>
+<div class="greet">Hi Bhaavya</div>
+<div class="assets-row">
+<div>
+<div class="assets-label">Assets</div>
+<div class="balance" id="balance"></div>
+</div>
+<button class="hide-btn" id="hideBtn" onclick="togglePrivacy()">Hide</button>
+</div>
+<div class="pills">
+<button class="pill" onclick="go('ops')">Transfer</button>
+<button class="pill" onclick="go('cards')">Virtual Card</button>
+<button class="pill" onclick="toast('Bill payments coming soon')">Pay Bills</button>
+</div>
+</div>
+
+<div class="section">
+<div class="sec-head">
+<div class="sec-title">Movements</div>
+<button class="link" id="showAll" onclick="toggleShowAll()">Show all &gt;</button>
+</div>
+<div id="movements"></div>
+</div>
+</section>
+
+<!-- ================= ANALYTICS ================= -->
+<section class="screen" id="s-analytics">
+<div class="section" style="padding-top:calc(var(--safe-t) + 20px)">
+<div class="sec-title" style="margin-bottom:12px">Analytics</div>
+<div class="total-card">
+<div class="lbl">Total spent this period</div>
+<div class="val" id="totalSpent"></div>
+<div class="chip" id="filterChip"></div>
+</div>
+<div style="margin-top:18px" id="bars"></div>
+<div class="sec-head" style="margin-top:22px"><div class="sec-title" style="font-size:17px" id="filterTitle">All spending</div></div>
+<div id="analyticsList"></div>
+</div>
+</section>
+
+<!-- ================= OPERATIONS ================= -->
+<section class="screen" id="s-ops">
+<div class="section" style="padding-top:calc(var(--safe-t) + 20px)">
+<div class="sec-title" style="margin-bottom:16px">Transfer money</div>
+<form class="form" id="transferForm" autocomplete="off">
+<div class="from-box">
+<div>
+<div class="small">From</div>
+<div class="bold">Current account</div>
+</div>
+<div style="text-align:right">
+<div class="small">Available</div>
+<div class="bold" id="opsAvail"></div>
+</div>
+</div>
+<div class="field">
+<label for="recipient">Recipient name</label>
+<input id="recipient" type="text" placeholder="e.g. Marco Rossi" required>
+</div>
+<div class="field">
+<label for="iban">IBAN</label>
+<input id="iban" type="text" placeholder="IT60 X054 2811 1010 0000 0123 456" required>
+</div>
+<div class="field">
+<label for="amount">Amount (€)</label>
+<input id="amount" type="number" inputmode="decimal" step="0.01" min="0.01" placeholder="0,00" required>
+</div>
+<div class="field">
+<label for="reference">Reference</label>
+<input id="reference" type="text" placeholder="Optional">
+</div>
+<div class="err" id="formErr"></div>
+<button class="submit" id="sendBtn" type="submit">Send transfer</button>
+</form>
+</div>
+</section>
+
+<!-- ================= CARDS ================= -->
+<section class="screen" id="s-cards">
+<div class="section" style="padding-top:calc(var(--safe-t) + 20px)">
+<div class="sec-title" style="margin-bottom:6px">Virtual card</div>
+<div class="vcard" id="vcard">
+<div class="brand2">Intese SanPaolo</div>
+<div class="chip-ic"></div>
+<div class="num">•••• •••• •••• 4378</div>
+<div class="meta"><span>BHAAVYA</span><span>12/29</span></div>
+</div>
+
+<div class="switch-row" style="margin-top:20px">
+<div>
+<div style="font-weight:600">Freeze card</div>
+<div style="font-size:13px;color:var(--muted)" id="freezeTxt">Card is active</div>
+</div>
+<button class="toggle" id="freezeToggle" onclick="toggleFreeze()" aria-label="Freeze card"></button>
+</div>
+
+<div style="margin-top:20px">
+<div style="display:flex;justify-content:space-between;font-weight:600">
+<span>Monthly spending limit</span><span id="limitVal"></span>
+</div>
+<input type="range" id="limit" min="100" max="5000" step="50" value="1500" oninput="setLimit(this.value)">
+<div style="font-size:13px;color:var(--muted);margin-top:6px" id="spentTxt"></div>
+<div class="progress"><div id="progressBar" style="width:0%"></div></div>
+</div>
+</div>
+</section>
+
+<!-- ================= MORE ================= -->
+<section class="screen" id="s-more">
+<div class="section" style="padding-top:calc(var(--safe-t) + 20px)">
+<div class="sec-title" style="margin-bottom:8px">More</div>
+<div class="menu-item"><span>Profile &amp; security</span><span>›</span></div>
+<div class="menu-item"><span>Notifications</span><span>›</span></div>
+<div class="menu-item"><span>Statements</span><span>›</span></div>
+<div class="menu-item"><span>Language</span><span>English ›</span></div>
+<div class="menu-item"><span>Help &amp; support</span><span>›</span></div>
+<div class="menu-item"><span>Log out</span><span></span></div>
+</div>
+</section>
+
+<!-- ================= TAB BAR ================= -->
+<nav class="tabbar">
+<button class="tab active" data-tab="home"><span class="g">⌂</span>Home</button>
+<button class="tab" data-tab="analytics"><span class="g">▥</span>Analytics</button>
+<button class="tab" data-tab="ops"><span class="g">⇄</span>Operations</button>
+<button class="tab" data-tab="cards"><span class="g">▭</span>Cards</button>
+<button class="tab" data-tab="more"><span class="g">•••</span>More</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<script>
+/* ---------------- Categories ---------------- */
+const CATS = {
+Food: { bg:'#FDE8D7', fg:'#D9733A', color:'#E07B39', icon:'🍔' },
+Subscriptions: { bg:'#E6E9FB', fg:'#4B57C9', color:'#6670D8', icon:'◉' },
+Groceries: { bg:'#E2F4E2', fg:'#2E8B2E', color:'#3DA03D', icon:'🛒' },
+Transport: { bg:'#DDF0F7', fg:'#2B7FA0', color:'#3A9AC2', icon:'🚆' },
+Bills: { bg:'#FFF3CF', fg:'#A87C00', color:'#D9A21B', icon:'⚡' },
+Dining: { bg:'#F9E0E8', fg:'#B5416E', color:'#D2588A', icon:'🍝' },
+Income: { bg:'#E2F4E2', fg:'#1E821E', color:'#1E821E', icon:'↓' },
+Transfers: { bg:'#ECE8F7', fg:'#6A4FB5', color:'#8A6FD0', icon:'⇄' }
+};
+
+/* ---------------- Sample data ---------------- */
+const TODAY = '2026-12-26';
+const CARD = 'Debit Card •••• 4378';
+
+// [date, category, title, subtitle, amount, pending?]
+const RAW = [
+['2026-12-26','Food','Glovo Delivery',CARD,-27.58,true],
+['2026-12-25','Transport','Trenitalia',CARD,-116.30],
+['2026-12-24','Income','Refund Credit','SEPA Transfer',100.00],
+['2026-12-24','Groceries','Tessara Supermercato',CARD,-1.50],
+['2026-12-23','Groceries','Despar Express',CARD,-25.35],
+['2026-12-22','Groceries','Supermarket Express',CARD,-84.20],
+['2026-12-20','Transport','High-Speed Rail',CARD,-36.50],
+['2026-12-19','Subscriptions','Spotify',CARD,-8.99],
+['2026-12-19','Groceries','Despar Express',CARD,-20.90],
+['2026-12-18','Bills','City Power & Gas','Direct Debit',-112.40],
+['2026-12-16','Groceries','Despar Express',CARD,-29.45],
+['2026-12-15','Income','Monthly Payroll','SEPA Credit',2450.00],
+['2026-12-14','Groceries','Indian Bazaar',CARD,-49.75],
+['2026-12-12','Dining','Trattoria Centrale',CARD,-32.00],
+['2026-12-11','Groceries','Despar Express',CARD,-22.70],
+['2026-12-07','Income','UniPD','SEPA Credit',2567.45],
+['2026-12-07','Transport','Busitalia Padova',CARD,-22.50],
+['2026-12-05','Groceries','Despar Express',CARD,-31.20],
+['2026-11-30','Groceries','Despar Express',CARD,-27.85],
+['2026-11-21','Groceries','Despar Express',CARD,-24.90],
+['2026-11-20','Groceries','Tessara Supermercato',CARD,-7.50],
+['2026-11-19','Subscriptions','Spotify',CARD,-8.99],
+['2026-11-16','Groceries','Despar Express',CARD,-30.25],
+['2026-11-11','Groceries','Indian Bazaar',CARD,-41.90],
+['2026-11-09','Groceries','Despar Express',CARD,-21.60],
+['2026-11-07','Income','UniPD','SEPA Credit',2510.00],
+['2026-11-07','Transport','Busitalia Padova',CARD,-22.50],
+['2026-11-04','Groceries','Despar Express',CARD,-28.35],
+['2026-10-29','Groceries','Despar Express',CARD,-23.10],
+['2026-10-24','Groceries','Despar Express',CARD,-26.95],
+['2026-10-19','Subscriptions','Spotify',CARD,-8.99],
+['2026-10-18','Groceries','Indian Bazaar',CARD,-52.60],
+['2026-10-17','Groceries','Despar Express',CARD,-20.40],
+['2026-10-13','Groceries','Despar Express',CARD,-31.80],
+['2026-10-11','Transfers','Giorgio Ferrari','SEPA Transfer',-2040.00],
+['2026-10-07','Income','UniPD','SEPA Credit',2681.30],
+['2026-10-07','Transport','Busitalia Padova',CARD,-22.50],
+['2026-10-06','Groceries','Despar Express',CARD,-25.70],
+['2026-10-02','Groceries','Despar Express',CARD,-22.15],
+['2026-09-26','Groceries','Despar Express',CARD,-29.90],
+['2026-09-19','Subscriptions','Spotify',CARD,-8.99],
+['2026-09-19','Groceries','Despar Express',CARD,-27.40],
+['2026-09-14','Groceries','Despar Express',CARD,-20.85],
+['2026-09-13','Groceries','Indian Bazaar',CARD,-47.20],
+['2026-09-09','Groceries','Despar Express',CARD,-31.15],
+['2026-09-07','Income','UniPD','SEPA Credit',2501.80],
+['2026-09-03','Groceries','Tessara Supermercato',CARD,-18.75],
+['2026-09-03','Groceries','Despar Express',CARD,-24.60]
+];
+
+/* ---------------- In-memory state ---------------- */
+const state = {
+balance: 19358.30,
+hidden: false,
+showAll: false,
+tab: 'home',
+filterCat: null,
+card: { frozen: false, limit: 1500 },
+txns: RAW.map((r, i) => ({
+id: i + 1, d: r[0], cat: r[1], title: r[2], sub: r[3], amt: r[4], pending: !!r[5]
+})),
+nextId: RAW.length + 1
+};
+
+function dayLabel(d){
+if (d === TODAY) return 'Today';
+if (d === '2026-12-25') return 'Yesterday';
+const M = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const [, m, dd] = d.split('-');
+return `${parseInt(dd, 10)} ${M[parseInt(m, 10) - 1]}`;
+}
+
+/* ---------------- Helpers ---------------- */
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt = (n) => n.toLocaleString('de-DE', { minimumFractionDigits:2, maximumFractionDigits:2 });
+const eur = (n, signed=false) => {
+const sign = n < 0 ? '-' : (signed && n > 0 ? '+' : '');
+return sign + fmt(Math.abs(n)) + ' €';
+};
+
+let toastTimer;
+function toast(msg){
+const t = $('toast');
+t.textContent = msg;
+t.classList.add('show');
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => t.classList.remove('show'), 2200);
+}
+
+/* ---------------- Balance & privacy ---------------- */
+function renderBalance(){
+const el = $('balance');
+if (state.hidden){
+el.innerHTML = '••••• €';
+} else {
+const [int, dec] = fmt(state.balance).split(',');
+el.innerHTML = `${int}<span class="cents">,${dec} €</span>`;
+}
+$('hideBtn').textContent = state.hidden ? 'Show' : 'Hide';
+$('opsAvail').textContent = state.hidden ? '••••• €' : eur(state.balance);
+}
+function togglePrivacy(){
+state.hidden = !state.hidden;
+renderAll();
+}
+
+/* ---------------- Movements ---------------- */
+function txnRow(t){
+const c = CATS[t.cat] || CATS.Transfers;
+return `
+<div class="row">
+<div class="ico" style="background:${c.bg};color:${c.fg}">${c.icon}</div>
+<div class="mid">
+<div class="t">${esc(t.title)}${t.pending ? '<span class="badge">PENDING</span>' : ''}</div>
+<div class="s">${esc(dayLabel(t.d))} · ${esc(t.sub)}</div>
+</div>
+<div class="amt ${t.amt > 0 ? 'pos' : ''}">${state.hidden ? '•••••' : eur(t.amt, true)}</div>
+</div>`;
+}
+function renderMovements(){
+const list = state.showAll ? state.txns : state.txns.slice(0, 5);
+$('movements').innerHTML = list.map(txnRow).join('');
+$('showAll').innerHTML = state.showAll ? 'Show less &lt;' : 'Show all &gt;';
+}
+function toggleShowAll(){
+state.showAll = !state.showAll;
+renderMovements();
+}
+
+/* ---------------- Analytics ---------------- */
+function renderAnalytics(){
+const spend = {};
+state.txns.forEach(t => {
+if (t.amt < 0 && t.cat !== 'Income') spend[t.cat] = (spend[t.cat] || 0) + Math.abs(t.amt);
+});
+const entries = Object.entries(spend).sort((a,b) => b[1] - a[1]);
+const total = entries.reduce((s,[,v]) => s + v, 0);
+const max = entries.length ? entries[0][1] : 1;
+
+$('totalSpent').textContent = state.hidden ? '••••• €' : eur(-total);
+$('bars').innerHTML = entries.map(([cat, val]) => {
+const c = CATS[cat];
+const pct = (val / total * 100).toFixed(0);
+const sel = state.filterCat === cat ? ' sel' : '';
+return `
+<div class="bar-row${sel}" onclick="filterCat('${cat}')">
+<div class="bar-head"><b>${c.icon} ${cat}</b><span>${state.hidden ? '•••••' : eur(-val)} · ${pct}%</span></div>
+<div class="bar-track"><div class="bar-fill" style="width:${(val/max*100).toFixed(1)}%;background:${c.color}"></div></div>
+</div>`;
+}).join('');
+
+$('filterChip').innerHTML = state.filterCat
+? `Filtered: ${esc(state.filterCat)} · <span class="link" style="cursor:pointer" onclick="filterCat(null)">Clear</span>`
+: 'Tap a category to filter';
+$('filterTitle').textContent = state.filterCat ? state.filterCat : 'All spending';
+
+const list = state.txns.filter(t => t.amt < 0 && (!state.filterCat || t.cat === state.filterCat));
+$('analyticsList').innerHTML = list.length ? list.map(txnRow).join('') : '<div class="s">No transactions.</div>';
+}
+function filterCat(cat){
+state.filterCat = (state.filterCat === cat) ? null : cat;
+renderAnalytics();
+}
+
+/* ---------------- Cards ---------------- */
+function renderCards(){
+const spent = state.txns
+.filter(t => t.amt < 0 && (t.sub || '').includes('4378'))
+.reduce((s,t) => s + Math.abs(t.amt), 0);
+const pct = Math.min(100, spent / state.card.limit * 100);
+$('limitVal').textContent = state.hidden ? '•••••' : eur(state.card.limit);
+$('spentTxt').textContent = state.hidden
+? 'Spent •••••'
+: `Spent ${eur(-spent)} of ${eur(state.card.limit)} this month`;
+$('progressBar').style.width = pct.toFixed(1) + '%';
+$('limit').value = state.card.limit;
+renderFreeze();
+}
+function setLimit(v){
+state.card.limit = Number(v);
+renderCards();
+}
+function toggleFreeze(){
+state.card.frozen = !state.card.frozen;
+renderFreeze();
+toast(state.card.frozen ? 'Card frozen' : 'Card unfrozen');
+}
+function renderFreeze(){
+$('vcard').classList.toggle('frozen', state.card.frozen);
+$('freezeToggle').classList.toggle('on', !state.card.frozen);
+$('freezeTxt').textContent = state.card.frozen ? 'Card is frozen' : 'Card is active';
+}
+
+/* ---------------- Operations (transfer) ---------------- */
+function validateTransfer(){
+const amt = parseFloat($('amount').value);
+const name = $('recipient').value.trim();
+const iban = $('iban').value.replace(/\s+/g,'');
+let err = '';
+if (!name) err = 'Enter a recipient name.';
+else if (!/^[A-Z]{2}\d{2}[A-Z0-9]{10,30}$/i.test(iban)) err = 'Enter a valid IBAN.';
+else if (!(amt > 0)) err = 'Enter an amount greater than zero.';
+else if (amt > state.balance) err = 'Insufficient funds.';
+$('formErr').textContent = err;
+$('sendBtn').disabled = !!err;
+return !err;
+}
+function submitTransfer(e){
+e.preventDefault();
+if (!validateTransfer()) return;
+const amt = parseFloat($('amount').value);
+const name = $('recipient').value.trim();
+const ref = $('reference').value.trim();
+
+state.balance = Math.round((state.balance - amt) * 100) / 100;
+state.txns.unshift({
+id: state.nextId++,
+d: TODAY,
+pending: false,
+cat: 'Transfers',
+title: name,
+sub: ref ? `SEPA Transfer · ${ref}` : 'SEPA Transfer',
+amt: -amt
+});
+
+$('transferForm').reset();
+$('sendBtn').disabled = true;
+renderAll();
+toast(`Sent ${eur(amt)} to ${name}`);
+setTimeout(() => go('home'), 900);
+}
+['recipient','iban','amount','reference'].forEach(id => {
+$(id).addEventListener('input', validateTransfer);
+});
+$('transferForm').addEventListener('submit', submitTransfer);
+
+/* ---------------- Navigation ---------------- */
+function go(tab){
+state.tab = tab;
+document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+$('s-' + tab).classList.add('active');
+document.querySelectorAll('.tab').forEach(b => b.classList.toggle('active', b.dataset.tab === tab));
+document.querySelector('.screen.active').scrollTop = 0;
+if (tab === 'analytics') renderAnalytics();
+if (tab === 'cards') renderCards();
+if (tab === 'ops') { renderBalance(); validateTransfer(); }
+}
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => go(b.dataset.tab)));
+
+/* ---------------- Render all ---------------- */
+function renderAll(){
+renderBalance();
+renderMovements();
+renderAnalytics();
+renderCards();
+}
+
+renderAll();
+validateTransfer();
+</script>
+</body>
+</html>
